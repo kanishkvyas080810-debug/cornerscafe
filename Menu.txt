@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Café Name — Digital Menu</title>
+
+    <!-- Google Fonts: Playfair Display (Serif) & Plus Jakarta Sans (Sans-serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#FAF4E8',
+                        cardSurface: '#FFFDF9',
+                        espresso: '#4A2C1A',
+                        espressoMuted: '#73503C',
+                        gold: '#C59341',
+                        goldSoft: '#E6CFA8',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Smooth touch scrolling without visible scrollbars */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Subtle vintage parchment texture */
+        body {
+            background-color: #FAF4E8;
+            background-image: radial-gradient(#C5934118 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+    </style>
+</head>
+<body class="font-sans text-espresso antialiased selection:bg-gold/20 selection:text-espresso min-h-screen flex flex-col">
+
+    <!-- ================= HEADER ================= -->
+    <header class="pt-9 pb-7 px-4 text-center border-b border-gold/25 bg-gradient-to-b from-[#F4EAD8] to-parchment">
+        <div class="max-w-4xl mx-auto">
+            <!-- Decorative Vintage Emblem -->
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-espresso text-goldSoft border-2 border-gold/50 shadow-sm mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/>
+                    <line x1="6" y1="17" x2="18" y2="17"/>
+                </svg>
+            </div>
+
+            <!-- Café Name Placeholder -->
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-espresso tracking-tight">
+                Your Café Name
+            </h1>
+
+            <!-- Subtitle: MENU -->
+            <div class="flex items-center justify-center gap-3 mt-2">
+                <span class="h-px w-10 bg-gold/60"></span>
+                <span class="font-serif text-sm sm:text-base font-semibold tracking-[0.28em] text-gold uppercase">
+                    MENU
+                </span>
+                <span class="h-px w-10 bg-gold/60"></span>
+            </div>
+
+            <!-- Tagline -->
+            <p class="mt-2.5 text-xs sm:text-sm font-medium tracking-wide text-espressoMuted">
+                Good Food • Good Service • Great Memories
+            </p>
+        </div>
+    </header>
+
+    <!-- ================= STICKY CONTROLS BAR ================= -->
+    <div class="sticky top-0 z-30 bg-parchment/95 backdrop-blur-md border-b border-gold/25 shadow-xs">
+        <div class="max-w-4xl mx-auto px-4 py-3">
+            <!-- Search Input -->
+            <div class="relative max-w-xl mx-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gold absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                    type="text"
+                    id="search-input"
+                    placeholder="Search shakes, pizza, paneer, maggi..."
+                    class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-cardSurface border border-gold/35 text-sm text-espresso placeholder-espressoMuted/60 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition"
+                >
+                <button
+                    id="clear-search"
+                    onclick="clearSearch()"
+                    class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-espressoMuted hover:text-espresso p-1 text-sm"
+                    aria-label="Clear search"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <!-- Horizontal Scrollable Category Filter Pills -->
+            <div id="category-pills" class="flex items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar mt-3 pb-0.5">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN MENU SECTIONS (DISPLAY ONLY) ================= -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-7">
+        <!-- Empty Search State -->
+        <div id="empty-state" class="hidden text-center py-14 px-4 bg-cardSurface rounded-2xl border border-gold/25">
+            <p class="text-3xl mb-2">🍽️</p>
+            <h2 class="font-serif text-xl font-bold text-espresso">No items found</h2>
+            <p class="text-sm text-espressoMuted mt-1">Try searching for another dish or clear your filter.</p>
+            <button onclick="clearSearch()" class="mt-4 px-5 py-2 rounded-full bg-espresso text-parchment text-xs font-semibold hover:opacity-90 transition">
+                Show Full Menu
+            </button>
+        </div>
+
+        <!-- Responsive Menu Grid: 1 column on mobile, 2 columns on tablets/desktops -->
+        <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <!-- Populated by JavaScript -->
+        </div>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="mt-auto border-t border-gold/25 bg-[#F4EAD8]/70 py-8 px-4 text-center">
+        <div class="max-w-4xl mx-auto">
+            <!-- Tagline Banner -->
+            <div class="inline-block px-5 py-1.5 rounded-full bg-espresso text-parchment text-xs font-semibold tracking-wider uppercase mb-5">
+                Good Food • Good Service • Great Memories
+            </div>
+
+            <!-- Easy-to-edit Café Info Placeholders -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto text-xs sm:text-sm text-espressoMuted">
+                <div class="bg-cardSurface rounded-xl p-3 border border-gold/20">
+                    <span class="block text-[11px] uppercase tracking-wider font-bold text-gold mb-0.5">Free Wi-Fi</span>
+                    <span class="font-medium text-espresso">CafeGuest / pass1234</span>
+                </div>
+                <div class="bg-cardSurface rounded-xl p-3 border border-gold/20">
+                    <span class="block text-[11px] uppercase tracking-wider font-bold text-gold mb-0.5">Instagram</span>
+                    <span class="font-medium text-espresso">@yourcafehandle</span>
+                </div>
+                <div class="bg-cardSurface rounded-xl p-3 border border-gold/20">
+                    <span class="block text-[11px] uppercase tracking-wider font-bold text-gold mb-0.5">Address</span>
+                    <span class="font-medium text-espresso">123 Main Street, Your City</span>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-espressoMuted/75 mt-5">
+                100% Pure Veg • All prices are in INR (₹)
+            </p>
+        </div>
+    </footer>
+
+    <!-- ================= MENU DATA & FILTER SCRIPT ================= -->
+    <script>
+        // Complete Display-Only Menu Data
+        const MENU_DATA = [
+            {
+                category: "Shakes",
+                label: "SHAKES",
+                emoji: "🥤",
+                items: [
+                    { name: "Vanilla Shake", price: 149 },
+                    { name: "Chocolate Shake", price: 149 },
+                    { name: "Kitkat Shake", price: 149 },
+                    { name: "Oreo Shake", price: 149 },
+                    { name: "Strawberry Shake", price: 149 },
+                    { name: "Blueberry Shake", price: 149 },
+                    { name: "Butter Scotch Shake", price: 149 },
+                    { name: "Banana Shake", price: 149 },
+                    { name: "Mango Shake", price: 149 },
+                    { name: "Bubblegum Shake", price: 149 }
+                ]
+            },
+            {
+                category: "Coolers",
+                label: "COOLERS",
+                emoji: "🍹",
+                items: [
+                    { name: "Virgin Mojito", price: 125 },
+                    { name: "Watermelon Refresher", price: 125 },
+                    { name: "Masala Mango Mojito", price: 125 },
+                    { name: "Mango Twist", price: 125 },
+                    { name: "Mango Lemonade", price: 125 },
+                    { name: "Orange Fresh", price: 149 },
+                    { name: "Paan Mojito", price: 125 },
+                    { name: "Blue Lagoon", price: 149 },
+                    { name: "Coconut Cooler", price: 149 },
+                    { name: "Grape Fruit Spritz", price: 149 },
+                    { name: "Cindrella", price: 149 },
+                    { name: "Tropical Sunrise", price: 149 },
+                    { name: "Masala Cola", price: 80 },
+                    { name: "Fresh Lime Soda", price: 70 },
+                    { name: "Masala Shikanji", price: 80 },
+                    { name: "Strawberry Lemon Splash", price: 149 }
+                ]
+            },
+            {
+                category: "Pizza & Pasta",
+                label: "PIZZA PASTA",
+                emoji: "🍕",
+                items: [
+                    { name: "Red Sauce Pasta", price: 270 },
+                    { name: "White Sauce Pasta", price: 290 },
+                    { name: "Mixed Sauce Pasta", price: 290 },
+                    { name: "Garlic Bread 4pc", price: 125 },
+                    { name: "Cheese Garlic Bread 4pc", price: 200 },
+                    { name: "Pizza Mexican", price: 350 },
+                    { name: "Pizza Farm House", price: 350 },
+                    { name: "Pizza Veg Extravaganza", price: 425 },
+                    { name: "Pizza Corn Paneer", price: 390 },
+                    { name: "Pizza Onion Tomato", price: 300 },
+                    { name: "Pizza Peppy Paneer", price: 390 },
+                    { name: "Pizza Capsicum Onion", price: 300 }
+                ]
+            },
+            {
+                category: "Burger",
+                label: "BURGER",
+                emoji: "🍔",
+                items: [
+                    { name: "Crispy Veg Patty Burger", price: 90 },
+                    { name: "Crispy Veg Patty Cheese Burger", price: 120 },
+                    { name: "Paneer Burger", price: 125 },
+                    { name: "Paneer Cheese Burger", price: 150 }
+                ]
+            },
+            {
+                category: "Sandwich",
+                label: "SANDWICH",
+                emoji: "🥪",
+                items: [
+                    { name: "Coleslaw Sandwich", price: 70 },
+                    { name: "Veg Grilled Sandwich", price: 90 },
+                    { name: "Veg Grilled Cheese Sandwich", price: 130 },
+                    { name: "Corn Cheese Sandwich", price: 150 },
+                    { name: "Paneer Cheese Sandwich", price: 170 },
+                    { name: "Masala Paneer Sandwich", price: 130 }
+                ]
+            },
+            {
+                category: "Maggi & Momo",
+                label: "MAGGI & MOMO",
+                emoji: "🍜",
+                items: [
+                    { name: "Plain Maggi", price: 50 },
+                    { name: "Butter Masala Maggi", price: 80 },
+                    { name: "Cheese Maggi", price: 100 },
+                    { name: "Schezwan Maggi", price: 120 },
+                    { name: "Veg Steam Momo 8pc", price: 70 },
+                    { name: "Paneer Steam Momo 8pc", price: 100 },
+                    { name: "Crunchy Veg Momo 8pc", price: 100 },
+                    { name: "Crunchy Paneer Momo 8pc", price: 130 }
+                ]
+            }
+        ];
+
+        // State
+        let activeCategory = "All";
+        let searchQuery = "";
+
+        // Subtle Veg Indicator Dot
+        const VEG_DOT = `
+            <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-[3px] border border-emerald-700/80 shrink-0 mr-2" title="Pure Veg">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-700"></span>
+            </span>
+        `;
+
+        // Render Category Filter Pills
+        function renderCategoryPills() {
+            const container = document.getElementById("category-pills");
+            const categories = ["All", ...MENU_DATA.map(c => c.category)];
+
+            container.innerHTML = categories.map(cat => {
+                const isActive = activeCategory === cat;
+                const styles = isActive
+                    ? "bg-espresso text-parchment border-espresso shadow-xs"
+                    : "bg-cardSurface text-espressoMuted border-gold/35 hover:border-gold hover:text-espresso";
+                return `
+                    <button
+                        onclick="selectCategory('${cat}')"
+                        class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap border transition active:scale-95 ${styles}"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        // Render Display-Only Menu Sections
+        function renderMenu() {
+            const container = document.getElementById("menu-container");
+            const emptyState = document.getElementById("empty-state");
+            const query = searchQuery.trim().toLowerCase();
+
+            let visibleSections = 0;
+            let html = "";
+
+            MENU_DATA.forEach(group => {
+                if (activeCategory !== "All" && group.category !== activeCategory) return;
+
+                const filteredItems = group.items.filter(item =>
+                    item.name.toLowerCase().includes(query) ||
+                    group.category.toLowerCase().includes(query) ||
+                    group.label.toLowerCase().includes(query)
+                );
+
+                if (filteredItems.length === 0) return;
+                visibleSections++;
+
+                html += `
+                    <section class="bg-cardSurface rounded-2xl p-5 sm:p-6 border border-gold/30 shadow-xs">
+                        <!-- Classic Styled Section Header Banner -->
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-gold/25">
+                            <div class="inline-flex items-center gap-2 bg-espresso text-parchment px-4 py-1.5 rounded-lg shadow-xs">
+                                <span class="text-base leading-none">${group.emoji}</span>
+                                <h2 class="font-serif text-sm sm:text-base font-bold tracking-wider uppercase">
+                                    ${group.label}
+                                </h2>
+                            </div>
+                            <span class="text-xs font-medium text-espressoMuted/75">
+                                ${filteredItems.length} ${filteredItems.length === 1 ? 'item' : 'items'}
+                            </span>
+                        </div>
+
+                        <!-- Menu Items List with Dotted Leader Lines -->
+                        <ul class="space-y-3">
+                            ${filteredItems.map(item => `
+                                <li class="flex items-baseline justify-between text-sm sm:text-[15px]">
+                                    <div class="flex items-center min-w-0">
+                                        ${VEG_DOT}
+                                        <span class="font-medium text-espresso leading-snug">${item.name}</span>
+                                    </div>
+                                    <span class="flex-1 border-b border-dotted border-gold/55 mx-2.5 min-w-[20px]"></span>
+                                    <span class="font-bold text-espresso shrink-0">₹${item.price}</span>
+                                </li>
+                            `).join("")}
+                        </ul>
+                    </section>
+                `;
+            });
+
+            // Center single category nicely on larger screens
+            if (visibleSections === 1) {
+                container.classList.remove("md:grid-cols-2");
+                container.classList.add("max-w-xl", "mx-auto");
+            } else {
+                container.classList.add("md:grid-cols-2");
+                container.classList.remove("max-w-xl", "mx-auto");
+            }
+
+            if (visibleSections === 0) {
+                container.innerHTML = "";
+                emptyState.classList.remove("hidden");
+            } else {
+                emptyState.classList.add("hidden");
+                container.innerHTML = html;
+            }
+        }
+
+        // Category & Search Handlers
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderCategoryPills();
+            renderMenu();
+        }
+
+        function clearSearch() {
+            searchQuery = "";
+            document.getElementById("search-input").value = "";
+            document.getElementById("clear-search").classList.add("hidden");
+            activeCategory = "All";
+            renderCategoryPills();
+            renderMenu();
+        }
+
+        document.getElementById("search-input").addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            const clearBtn = document.getElementById("clear-search");
+            clearBtn.classList.toggle("hidden", searchQuery.trim().length === 0);
+            renderMenu();
+        });
+
+        // Initial Render
+        renderCategoryPills();
+        renderMenu();
+    </script>
+</body>
+</html>
